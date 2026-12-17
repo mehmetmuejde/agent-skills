@@ -1,6 +1,6 @@
 ---
 name: visual-presentation
-description: Turn the result of a conversation into a PowerPoint deck (.pptx) that someone can read on their own and understand — every slide one full-sentence headline, one large visual and at most three short lines, details in the speaker notes. Use when the user wants worked-out content as slides, e.g. "mach mir eine Präsentation daraus", "fasse das als Präsentation zusammen", "erstell Folien dazu", "mach ein Deck daraus", "make a deck/slides from this", "turn this into a presentation", "summarize this as a PowerPoint". Shows a short outline for approval first, draws diagrams and charts as editable shapes, adds generated images where the tool can create them (otherwise placeholders with ready image prompts), never invents chart data, and checks overflow, contrast and alt text before delivery.
+description: Turn the result of a conversation into a PowerPoint deck (.pptx) that someone can read on their own and understand — every slide one full-sentence headline, one large visual and at most three short lines, details in the speaker notes. Use when the user wants worked-out content as slides, e.g. "mach mir eine Präsentation daraus", "fasse das als Präsentation zusammen", "erstell Folien dazu", "mach ein Deck daraus", "make a deck/slides from this", "turn this into a presentation", "summarize this as a PowerPoint". Shows a short outline, then the full slide content as a Markdown draft for review before building anything, asks whether the deck should be neutral or follow an available brand design, draws diagrams and charts as editable shapes, adds generated images where the tool can create them (otherwise placeholders with ready image prompts), never invents chart data, and checks overflow, contrast and alt text before delivery.
 ---
 
 # Visual presentation
@@ -32,9 +32,9 @@ Apply these unless the user asks for something else.
 | Mode | self-reading: understandable without a presenter |
 | Slide | assertion headline (a full statement) + one visual + 1–3 short lines |
 | Details | in the speaker notes, never as extra text on the slide |
-| Design | white background, near-black text, one accent color, large visuals, readable fonts, WCAG AA contrast |
+| Design | neutral: white background, near-black text, one accent color, large visuals, readable fonts, WCAG AA contrast; a brand design only when the user chooses it (step 2) |
 | Images | code-drawn diagrams for anything factual; generated images only where the tool can generate images; otherwise a placeholder with a ready image prompt |
-| Workflow | short outline first, build only after the user approves it |
+| Workflow | short outline, then a Markdown draft of every slide; build only after the user approves the draft |
 
 ## Workflow
 
@@ -56,11 +56,29 @@ Then decide (details: `references/storyline.md`):
 
 Show a compact outline and stop. Per slide: number, headline (the full statement) and
 the planned visual (type plus what it shows; for images: generated or placeholder).
-Below the list, one line each for language, slide count, accent color and where the
-file will be saved. Ask for approval or changes in one question. Do not build before
-the user says go; rework the outline as often as they want.
+Below the list, one line each for language, slide count, design and where the file
+will be saved. Ask for approval or changes in one question; rework the outline as often
+as they want.
+
+**Neutral or branded:** if a brand or corporate-design skill, brand guidelines or brand
+assets are available in this environment, ask once whether the deck should be neutral
+or use that brand, and name the brand you found. Without an answer, or when nothing is
+available, stay neutral. A brand replaces the colors, fonts and logo rules of
+`references/design.md`; the contrast and size minimums still apply.
 
 Format and example: `references/storyline.md` → "Outline for approval".
+
+### 2b. Markdown draft — review the content before building
+
+After the outline is approved, write the complete content of the deck as one Markdown
+file the user can open, and stop. Per slide: headline, the 1–3 text lines, the visual
+(type, what it shows, data with its source, or the image prompt), alt text and the
+speaker notes. Go through it with the user and change it until they approve it.
+Building and rendering a deck is slow and every change costs a rebuild, so all wording
+is settled here. Do not build before the user approves the draft.
+
+The draft has the same content as the deck spec for the no-code case in step 3, so it
+is never wasted.
 
 ### 3. Check the tools
 
@@ -77,7 +95,7 @@ Find out what this environment can do — run code, import `python-pptx`, load
 
 ### 4. Build
 
-1. Write the deck spec (JSON, format in `references/build.md`) from the approved outline.
+1. Write the deck spec (JSON, format in `references/build.md`) from the approved Markdown draft.
 2. Create the visuals: diagrams and charts as native shapes; images generated now if
    the tool can, else a placeholder carrying the prompt.
 3. Build the .pptx — with `scripts/build_deck.py` when python-pptx is importable, or
